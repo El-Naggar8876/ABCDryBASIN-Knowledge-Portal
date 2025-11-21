@@ -502,7 +502,7 @@ with col1:
     st.markdown("### 📧 Contact")
     st.markdown("""
     **Project Coordination**
-    Email: info@abcdrybasin.org
+    Email: +XXXXX@XXXX.org
     Phone: +XXX XXX XXXX
     """)
 
@@ -513,14 +513,6 @@ with col2:
     [Facebook](#) | [YouTube](#)
     """)
 
-with col3:
-    st.markdown("### 📍 Visit")
-    st.markdown("""
-    **Project Office**
-    [Address Line 1]
-    [Address Line 2]
-    [City, Country]
-    """)
 
 st.markdown("---")
 st.markdown("""
