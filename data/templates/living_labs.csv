@@ -1,0 +1,15 @@
+country,pilot_site,activity,indicator_name,unit,value,year,period,value_type,viz_hint,source,notes
+Egypt,Nile Delta,soil_enrichment,Yield Increase,%,28.5,2024,season,result,bar,Field Monitoring 2024,
+Egypt,Nile Delta,soil_enrichment,Yield Increase,%,0,2023,season,baseline,bar,Field Monitoring 2023,Baseline before intervention
+Egypt,Nile Delta,soil_enrichment,Soil Organic Matter,%,3.8,2024,season,result,bar,Lab Analysis 2024,
+Egypt,Nile Delta,soil_enrichment,Water Retention,%,22.0,2024,season,result,bar,Field Monitoring 2024,
+Egypt,Nile Delta,intercropping,Yield Increase,%,24.0,2024,season,result,bar,Field Monitoring 2024,
+Egypt,Nile Delta,intercropping,Biodiversity Index,index,0.75,2024,season,result,bar,Biodiversity Survey,Range 0–1
+Egypt,Nile Delta,intercropping,Pest Reduction,%,38.0,2024,season,result,bar,Field Monitoring 2024,
+Egypt,Nile Delta,water_harvesting,Water Saved,m³,320,2024,season,result,bar,Water Meter Readings,
+Egypt,Nile Delta,water_harvesting,Irrigation Efficiency,%,78.0,2024,season,result,bar,Water Assessment,
+Egypt,Nile Delta,water_harvesting,Crop Water Productivity,kg/m³,1.2,2024,season,result,bar,Field Monitoring 2024,
+Egypt,Nile Delta,erosion_control,Soil Loss Reduction,%,62.0,2024,annual,result,bar,Erosion Monitoring,
+Egypt,Nile Delta,erosion_control,Vegetation Cover,%,68.0,2024,annual,result,bar,Remote Sensing 2024,
+Egypt,Nile Delta,erosion_control,Runoff Reduction,%,54.0,2024,annual,result,bar,Runoff Monitoring,
+Egypt,Nile Delta,agroforestry,Yield Increase,%,18.0,2024,season,result,bar,Custom intervention example,Any new activity type is valid

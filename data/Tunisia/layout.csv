@@ -1,0 +1,12 @@
+﻿page,section,block,position,section_title,chart_type,source,x_field,y_field,filter_field,filter_value,note
+living_labs,results,1,1,Crop Yield Gains (2024),line,living_labs,activity,value,indicator_name,Yield Increase,
+living_labs,results,5,2,Water Harvesting Metrics,bar,living_labs,indicator_name,value,activity,water_harvesting,
+living_labs,results,2,1,Soil Enrichment Indicators,bar,living_labs,indicator_name,value,activity,soil_enrichment,
+living_labs,results,2,2,Erosion Control Indicators,bar,living_labs,indicator_name,value,activity,erosion_control,
+living_labs,results,4,1,Limitations & Risks,table,living_labs,,,,,
+living_labs,results,3,1,All Living Lab Results,table,living_labs,,,,,Full 2024 dataset
+socioeconomic,main,1,1,Key Socioeconomic Indicators,bar,socioeconomic,indicator_name,value,theme,Socioeconomic,
+socioeconomic,main,1,2,Vulnerability Indices,gauge,socioeconomic,indicator_name,value,theme,Vulnerability,
+socioeconomic,main,2,1,Water Access & Agriculture,bar,socioeconomic,indicator_name,value,theme,Water Access,
+socioeconomic,main,2,2,Climate Indicators,bar,socioeconomic,indicator_name,value,theme,Climate,
+stakeholder,lwgg,1,1,LWGG Participation,bar,stakeholder,label,value,record_type,participation,

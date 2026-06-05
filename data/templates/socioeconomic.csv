@@ -1,0 +1,12 @@
+country,pilot_site,theme,indicator_name,unit,value,year,period,value_type,viz_hint,source,notes
+Egypt,Nile Delta,Socioeconomic,Poverty Rate,%,32.5,2024,annual,result,gauge,Household Survey 2024,
+Egypt,Nile Delta,Socioeconomic,Water Access,%,74.0,2024,annual,result,gauge,Household Survey 2024,
+Egypt,Nile Delta,Socioeconomic,Gender Equality Index,index,0.62,2024,annual,result,gauge,Gender Survey 2024,Range 0–1
+Egypt,Nile Delta,Socioeconomic,Disease Prevalence,%,8.5,2024,annual,result,gauge,Health Survey 2024,
+Egypt,Nile Delta,Socioeconomic,Pollution Index,index,55,2024,annual,result,gauge,Environment Dept 2024,Range 0–100
+Egypt,Nile Delta,Socioeconomic,Household Size,people,5.2,2024,annual,result,bar,Census 2024,
+Egypt,Nile Delta,Socioeconomic,Income Level,USD/yr,2450,2024,annual,result,bar,Household Survey 2024,
+Egypt,Nile Delta,Vulnerability,Social Vulnerability Index,index,0.58,2024,annual,result,gauge,SVI Calculation,Range 0–1
+Egypt,Nile Delta,Vulnerability,MSRRI,index,0.44,2024,annual,result,gauge,MSRRI Calculation,Range 0–1
+Egypt,Nile Delta,Vulnerability,Drought Risk,index,0.72,2024,annual,result,gauge,Drought Assessment,Range 0–1
+Egypt,Nile Delta,Vulnerability,Climate Vulnerability,index,0.65,2024,annual,result,gauge,Climate Assessment,Range 0–1

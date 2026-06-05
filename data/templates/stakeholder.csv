@@ -1,0 +1,14 @@
+country,pilot_site,record_type,category,label,value,unit,year,viz_hint,source,notes
+Egypt,Nile Delta,participation,LWGG,Active LWGGs,4,groups,2024,bar,Activity Report,
+Egypt,Nile Delta,participation,LWGG,Total Members,184,people,2024,bar,Activity Report,
+Egypt,Nile Delta,participation,LWGG,Women Participation,48,%,2024,bar,Activity Report,
+Egypt,Nile Delta,participation,LWGG,Meetings Held,28,meetings,2024,bar,Activity Report,
+Egypt,Nile Delta,swot,Strengths,Nile irrigation heritage,,,,table,SWOT Workshop 2024,value/unit intentionally blank for SWOT rows
+Egypt,Nile Delta,swot,Strengths,Strong government extension network,,,,table,SWOT Workshop 2024,
+Egypt,Nile Delta,swot,Strengths,Research institutions present,,,,table,SWOT Workshop 2024,
+Egypt,Nile Delta,swot,Weaknesses,Water scarcity and Nile quota constraints,,,,table,SWOT Workshop 2024,
+Egypt,Nile Delta,swot,Weaknesses,Limited smallholder financing,,,,table,SWOT Workshop 2024,
+Egypt,Nile Delta,swot,Opportunities,Growing desalination capacity,,,,table,SWOT Workshop 2024,
+Egypt,Nile Delta,swot,Opportunities,Regional cooperation on water,,,,table,SWOT Workshop 2024,
+Egypt,Nile Delta,swot,Threats,Population growth pressure,,,,table,SWOT Workshop 2024,
+Egypt,Nile Delta,swot,Threats,Saltwater intrusion in Delta,,,,table,SWOT Workshop 2024,

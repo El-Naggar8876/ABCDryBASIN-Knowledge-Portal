@@ -2,6 +2,12 @@
 .streamlit/secrets.toml
 credentials.json
 .env
+# GEE service-account keys — NEVER commit these
+abcdrybasin-JSON key.json
+*JSON key.json
+*service*account*.json
+*-key.json
+gee-key.json
 
 # Python
 __pycache__/

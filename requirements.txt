@@ -6,6 +6,7 @@ pyarrow>=14.0.0
 # Data Processing
 pandas>=2.1.0
 numpy>=1.26.0,<2.0.0
+openpyxl>=3.1.0
 
 # Visualization
 plotly>=5.18.0
@@ -20,8 +21,7 @@ google-auth-oauthlib>=1.2.0
 google-auth-httplib2>=0.2.0
 
 # Configuration
-python-dotenv>=1.0.0
-toml>=0.10.2
+toml>=0.10.2  # required by streamlit/runtime/secrets.py
 
 # Additional Tools
 requests>=2.31.0

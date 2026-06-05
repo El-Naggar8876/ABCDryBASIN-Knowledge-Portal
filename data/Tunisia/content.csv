@@ -1,0 +1,29 @@
+﻿page,section,element,order,text,display,kind
+home,intro,heading,1,ABCDryBASIN - Ichkeul Basin Knowledge Portal,,
+home,intro,paragraph,2,"Decision-support for drought resilience in the Ichkeul wetland and its agricultural catchment, Bizerte, Tunisia.",,
+home,overview,heading,3,About the Ichkeul Pilot,,
+home,overview,paragraph,4,"Ichkeul is a UNESCO World Heritage wetland under pressure from upstream dams, salinity, and intensifying drought. The living lab tests soil enrichment, water harvesting, erosion control, and intercropping with local farmers and the GDA.",,
+home,next_steps,heading,5,Next Steps for Partners,,
+home,next_steps,bullet,6,Open the Data Explorer to view live climate-service layers for the Ichkeul AOI.,,
+home,next_steps,bullet,7,Review 2024 living-lab results and update your CSVs after the next field season.,,
+home,next_steps,bullet,8,"Add new dissemination outputs (videos, briefs) as they are produced.",,
+living_labs,sites,section,1,Sites,tab,map
+living_labs,results,section,2,Results,tab,charts
+living_labs,results,heading,1,Ichkeul Living Lab - 2024 Results,,
+living_labs,results,paragraph,2,"Measured outcomes from four interventions across the Ichkeul catchment, monitored with CRDA Bizerte.",,
+socioeconomic,main,section,1,Socioeconomic Overview,tab,charts
+socioeconomic,main,heading,1,Ichkeul Socioeconomic Profile,,
+socioeconomic,main,paragraph,2,"Baseline indicators and vulnerability indices for the Ichkeul pilot, 2024.",,
+stakeholder,lwgg,section,1,LWGG Activities,tab,charts
+stakeholder,swot,section,2,SWOT Analysis,tab,swot
+stakeholder,metrics,section,3,Participation Metrics,tab,charts
+stakeholder,mapping,section,4,Stakeholder Mapping,tab,charts
+stakeholder,lwgg,heading,1,Ichkeul Stakeholders & Governance,,
+stakeholder,lwgg,paragraph,2,GDA Ichkeul participation and the 2024 SWOT workshop outcomes.,,
+dissemination,reports,section,1,Reports & Publications,tab,charts
+dissemination,videos,section,2,Videos,tab,charts
+dissemination,blogs,section,3,Blogs & Articles,tab,charts
+dissemination,training,section,4,Training Materials,tab,charts
+dissemination,capitalization,section,5,Capitalization Plan,tab,charts
+dissemination,reports,heading,1,Ichkeul Outputs & Resources,,
+dissemination,reports,paragraph,2,"Reports, videos, blogs, training materials, and the capitalization plan for the Ichkeul pilot.",,

@@ -4,13 +4,17 @@ Main Streamlit Dashboard Application
 """
 
 import streamlit as st
-from modules.gee_auth import initialize_gee
+from pathlib import Path
+from modules.gee_auth import initialize_gee, gee_status_indicator
 from config.pilot_areas import get_pilot_area_list, get_pilot_area_info
+import modules.data_loader as _dl
+
+_LOGO = Path(__file__).parent / "assets" / "abcdrybasin-logo.png"
 
 # Page configuration
 st.set_page_config(
     page_title="ABCDryBASIN Knowledge Portal",
-    page_icon="🌍",
+    page_icon=str(_LOGO) if _LOGO.exists() else "🌍",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -62,6 +66,60 @@ def init_gee():
     return initialize_gee()
 
 # Main app
+@st.cache_data(ttl=300)
+def _home_metrics() -> dict:
+    """Compute honest homepage stats from real uploaded CSVs."""
+    import pandas as pd
+    from config.datasets import (
+        HYDROCLIMATIC_DATASETS, DROUGHT_INDICES, THEMATIC_MAPS,
+        CLIMATE_SCENARIOS, CLIMATE_SERVICES,
+    )
+
+    # Countries with at least one non-empty CSV
+    countries_with_data = sum(
+        1 for c in _dl.COUNTRIES
+        if any(
+            _dl._load(c, f) is not None and not _dl._load(c, f).empty
+            for f in ("socioeconomic.csv", "living_labs.csv", "stakeholder.csv",
+                       "dissemination.csv", "sites.csv")
+        )
+    )
+
+    # GEE dataset count
+    n_layers = (
+        len(HYDROCLIMATIC_DATASETS)
+        + len(DROUGHT_INDICES)
+        + len(THEMATIC_MAPS)
+        + len(CLIMATE_SCENARIOS)
+        + len(CLIMATE_SERVICES)
+    )
+
+    # Living Lab sites (rows across all sites.csv)
+    n_sites = sum(
+        len(df) for c in _dl.COUNTRIES
+        for df, is_d in [_dl.get_sites(c)] if not is_d
+    )
+
+    # Distinct indicator names from real CSVs
+    indicator_frames = []
+    for c in _dl.COUNTRIES:
+        for fname in ("socioeconomic.csv", "living_labs.csv"):
+            df = _dl._load(c, fname)
+            if df is not None and not df.empty and "indicator_name" in df.columns:
+                indicator_frames.append(df[["indicator_name"]])
+    n_indicators = (
+        pd.concat(indicator_frames, ignore_index=True)["indicator_name"].nunique()
+        if indicator_frames else 0
+    )
+
+    return {
+        "countries": countries_with_data,
+        "layers": n_layers,
+        "sites": n_sites,
+        "indicators": n_indicators,
+    }
+
+
 def main():
     # Header
     st.markdown('<div class="main-header">🌍 ABCDryBASIN Knowledge Portal</div>', unsafe_allow_html=True)
@@ -80,8 +138,13 @@ def main():
     
     # Sidebar
     with st.sidebar:
-        st.image("https://via.placeholder.com/300x100.png?text=ABCDryBASIN+Logo", use_container_width=True)
-        
+        if _LOGO.exists():
+            st.image(str(_LOGO), use_container_width=True)
+        else:
+            st.markdown("**🌍 ABCDryBASIN**")
+
+        gee_status_indicator()
+
         st.markdown("### 📍 Select Pilot Area")
         pilot_areas = get_pilot_area_list()
         selected_area = st.selectbox(
@@ -98,7 +161,47 @@ def main():
             st.caption(area_info['description'])
         
         st.markdown("---")
-        
+
+        # Data cache refresh
+        st.markdown("### 🔄 Data")
+        if st.button("🔄 Refresh data", use_container_width=True, help="Force-reload all partner CSVs from disk (bypasses the 5-minute cache)"):
+            st.cache_data.clear()
+            st.success("Cache cleared — reloading…")
+            st.rerun()
+
+        st.markdown("---")
+
+        # ── Data-status panel ──────────────────────────────────────────
+        with st.expander("📋 Data status"):
+            from pathlib import Path as _P
+            import os
+            _DATA_ROOT = _P(__file__).parent / "data"
+            _COUNTRIES  = ["Egypt", "Ethiopia", "Jordan", "Lebanon",
+                           "Nigeria", "Tunisia", "Yemen"]
+            _real_mtimes = []
+            for _c in _COUNTRIES:
+                _csvs = list((_DATA_ROOT / _c).glob("*.csv")) if (_DATA_ROOT / _c).exists() else []
+                _non_empty = [f for f in _csvs if f.stat().st_size > 0 and f.name != ".gitkeep"]
+                if _non_empty:
+                    st.markdown(f"✅ **{_c}** — real data")
+                    _real_mtimes.extend(f.stat().st_mtime for f in _non_empty)
+                else:
+                    st.markdown(f"⚪ {_c} — demo data")
+            if _real_mtimes:
+                import datetime as _dt
+                _last = _dt.datetime.fromtimestamp(max(_real_mtimes)).strftime("%Y-%m-%d")
+                st.caption(f"Last updated: {_last}")
+            else:
+                st.caption("Last updated: — (demo data)")
+
+        st.markdown("---")
+
+        # ── Manifest check panel ───────────────────────────────────────
+        from modules.manifest_check import render_manifest_check
+        render_manifest_check(selected_area)
+
+        st.markdown("---")
+
         st.markdown("### ℹ️ About")
         st.markdown("""
         This dashboard integrates:
@@ -111,115 +214,56 @@ def main():
         
         st.markdown("---")
         st.markdown("### 📞 Contact")
-        st.markdown("[Project Website](#) | [Support](#)")
+        st.markdown(
+            "[Project Website](https://github.com/ABCDryBASIN-Project/ABCDryBASIN-Knowledge-Portal) "
+            "| [Support](mailto:abcdrybasin.wdpp@gmail.com)"
+        )
     
     # Main content area
-    st.markdown("### Welcome to the ABCDryBASIN Knowledge Portal")
-    
     col1, col2, col3, col4 = st.columns(4)
-    
+    _metrics = _home_metrics()
+
     with col1:
         st.metric(
             label="Pilot Areas",
-            value="7",
-            delta="Countries"
+            value=str(_metrics["countries"]) if _metrics["countries"] else "0",
+            delta="Countries with data",
         )
-    
+
     with col2:
         st.metric(
             label="Data Layers",
-            value="15+",
-            delta="GEE Datasets"
+            value=str(_metrics["layers"]) if _metrics["layers"] else "0",
+            delta="GEE Datasets",
         )
-    
+
     with col3:
         st.metric(
             label="Living Labs",
-            value="14",
-            delta="Demo Sites"
+            value=str(_metrics["sites"]) if _metrics["sites"] else "0",
+            delta="Uploaded Sites",
         )
-    
+
     with col4:
         st.metric(
             label="Indicators",
-            value="20+",
-            delta="Metrics"
+            value=str(_metrics["indicators"]) if _metrics["indicators"] else "0",
+            delta="Distinct Metrics",
         )
     
     st.markdown("---")
-    
-    # Introduction
-    st.markdown("""
-    #### 🎯 Project Overview
-    
-    The ABCDryBASIN project aims to build drought resilience in dry basin areas through:
-    
-    - **Smart Tools**: Integration of indigenous knowledge with modern technology
-    - **Living Labs**: Demonstration of climate-smart interventions (soil enrichment, intercropping, 
-      water harvesting, erosion control)
-    - **Stakeholder Engagement**: Participatory approaches involving local communities
-    - **Knowledge Sharing**: Dissemination of results through multiple channels
-    
-    #### 🗺️ Pilot Areas
-    
-    The project operates in **seven countries** across Africa and the Middle East:
-    Egypt, Ethiopia, Jordan, Lebanon, Nigeria, Tunisia, and Yemen.
-    
-    #### 🚀 Getting Started
-    
-    Use the **sidebar** to select a pilot area, then navigate through the pages using the menu above:
-    
-    1. **📊 Data Explorer** - Interactive maps and temporal analysis
-    2. **💰 Socioeconomic Analysis** - Survey data and vulnerability indices
-    3. **🌱 Living Labs** - Intervention results and best practices
-    4. **👥 Stakeholder Participation** - LWGG activities and SWOT analysis
-    5. **📢 Dissemination** - Outputs, reports, and resources
-    """)
-    
-    # Info box
-    st.markdown("""
-    <div class="info-box">
-        <strong>💡 Tip:</strong> Start by exploring the Data Explorer to visualize geospatial data 
-        and drought indices for your selected pilot area. Use the date range slider to analyze temporal trends.
-    </div>
-    """, unsafe_allow_html=True)
-    
-    # Quick links
-    st.markdown("### 🔗 Quick Links")
-    
-    col1, col2, col3 = st.columns(3)
-    
-    with col1:
-        st.markdown("""
-        **📊 Data & Analysis**
-        - Drought Indices
-        - Climate Data
-        - Thematic Maps
-        """)
-    
-    with col2:
-        st.markdown("""
-        **🌱 Living Labs**
-        - Soil Enrichment
-        - Intercropping
-        - Water Harvesting
-        """)
-    
-    with col3:
-        st.markdown("""
-        **📚 Resources**
-        - Reports & Publications
-        - Videos & Blogs
-        - Capitalization Plan
-        """)
-    
+
+    # ── Manifest-driven home text (content.csv, page=home) ────────────────
+    from modules.manifest import render_text as _render_text
+    _render_text(selected_area, "home")
+
     # Footer
     st.markdown("---")
     st.markdown("""
-    <div style="text-align: center; color: #666; padding: 1rem;">
-        <small>ABCDryBASIN Knowledge Portal © 2025 | Powered by Google Earth Engine & Streamlit</small>
-    </div>
-    """, unsafe_allow_html=True)
+<div style="text-align: center; color: #666; padding: 1rem;">
+    <small>ABCDryBASIN Knowledge Portal © 2025 | Powered by Google Earth Engine &amp; Streamlit</small>
+</div>
+""", unsafe_allow_html=True)
 
 if __name__ == "__main__":
     main()

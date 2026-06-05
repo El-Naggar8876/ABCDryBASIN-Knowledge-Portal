@@ -5,62 +5,102 @@ Handles authentication using service account credentials
 
 import ee
 import streamlit as st
-import json
-from pathlib import Path
+
+_GEE_PROJECT = "abcdrybasin"
+
+# Fields that must be non-empty in [gee_credentials]
+_REQUIRED_FIELDS = ["client_email", "private_key", "project_id"]
+
 
 def authenticate_gee():
     """
-    Authenticate with Google Earth Engine using service account credentials
-    Returns True if authentication successful, False otherwise
+    Authenticate with Google Earth Engine using service account credentials.
+    Returns True if authentication successful, False otherwise.
     """
+    credentials_dict = {}
     try:
-        # Try to get credentials from Streamlit secrets
-        if "gee_credentials" in st.secrets:
-            credentials_dict = dict(st.secrets["gee_credentials"])
-            
-            # Create a service account credentials object
-            credentials = ee.ServiceAccountCredentials(
-                email=credentials_dict["client_email"],
-                key_data=credentials_dict["private_key"]
+        if "gee_credentials" not in st.secrets:
+            st.error(
+                "❌ [gee_credentials] section not found in secrets.toml. "
+                "Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` "
+                "and fill in the fields from your service-account JSON key."
             )
-            
-            # Initialize Earth Engine with credentials
-            ee.Initialize(credentials)
-            
-            return True
-        else:
-            st.error("GEE credentials not found in secrets.toml")
             return False
-            
-    except Exception as e:
-        st.error(f"Failed to authenticate with Google Earth Engine: {str(e)}")
+
+        credentials_dict = dict(st.secrets["gee_credentials"])
+
+        # Validate required fields before attempting to use them
+        missing = [f for f in _REQUIRED_FIELDS if not credentials_dict.get(f)]
+        if missing:
+            st.error(
+                f"❌ Incomplete GEE credentials — missing or empty field(s) in "
+                f"[gee_credentials]: **{', '.join(missing)}**. "
+                f"Compare `.streamlit/secrets.toml` with `.streamlit/secrets.toml.example`."
+            )
+            return False
+
+        credentials = ee.ServiceAccountCredentials(
+            email=credentials_dict["client_email"],
+            key_data=credentials_dict["private_key"],
+        )
+
+        # Pass the Cloud project so EE routes all API calls correctly
+        ee.Initialize(credentials, project=_GEE_PROJECT)
+        return True
+
+    except ee.EEException as e:
+        email = credentials_dict.get("client_email", "<unknown>")
+        st.error(
+            f"❌ Earth Engine rejected the credentials: {e}. "
+            f"Ensure service account `{email}` has the **Earth Engine** role "
+            f"on Cloud project `{_GEE_PROJECT}`."
+        )
         return False
+
+    except KeyError as e:
+        st.error(
+            f"❌ Missing key in [gee_credentials]: {e}. "
+            f"Check `.streamlit/secrets.toml` against `.streamlit/secrets.toml.example`."
+        )
+        return False
+
+    except Exception as e:
+        st.error(f"❌ Unexpected error initialising Google Earth Engine: {e}")
+        return False
+
 
 def check_gee_initialized():
     """
-    Check if Google Earth Engine is initialized
-    Returns True if initialized, False otherwise
+    Check if Google Earth Engine is already initialized.
+    Returns True if initialized, False otherwise.
     """
     try:
-        # Try a simple operation to check if initialized
         ee.Number(1).getInfo()
         return True
-    except:
+    except Exception:
         return False
+
 
 def initialize_gee():
     """
-    Initialize Google Earth Engine for the session
-    Uses Streamlit caching to avoid re-authentication
+    Initialize Google Earth Engine for the session.
+    No-op if already initialized (avoids re-authenticating on every Streamlit rerun).
     """
     if not check_gee_initialized():
         return authenticate_gee()
     return True
 
+
+def gee_status_indicator():
+    """
+    Render a small success badge in the current Streamlit container.
+    Intended to be called inside a `with st.sidebar:` block after
+    a successful initialize_gee().
+    """
+    st.success(f"GEE connection: OK ✅  \n`project: {_GEE_PROJECT}`")
+
+
 @st.cache_resource
 def get_gee_project_id():
-    """Get the GEE project ID from secrets"""
-    try:
-        return st.secrets["gee_credentials"]["project_id"]
-    except:
-        return None
+    """Return the GEE Cloud project ID."""
+    return _GEE_PROJECT

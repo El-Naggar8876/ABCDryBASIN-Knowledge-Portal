@@ -8,10 +8,44 @@ import pandas as pd
 import numpy as np
 from datetime import datetime, timedelta
 from config.datasets import (
-    HYDROCLIMATIC_DATASETS, 
-    DROUGHT_INDICES, 
+    HYDROCLIMATIC_DATASETS,
+    DROUGHT_INDICES,
     THEMATIC_MAPS
 )
+
+# FAO GAUL 2015 admin-0 country-name overrides (display name -> ADM0_NAME).
+# Most names match exactly; add an entry here only if a country fails to clip.
+_GAUL_NAME = {
+    # "Egypt": "Egypt",  # example override slot
+}
+
+
+def create_country_geometry(country_name):
+    """
+    Return the country's real boundary as an ee.Geometry from FAO GAUL 2015.
+
+    Returns None when the name is not found, so callers can fall back to a
+    bounding-box rectangle. Uses the simplified 500 m boundaries for speed.
+
+    Args:
+        country_name: Display name of the pilot country (e.g. "Tunisia").
+
+    Returns:
+        ee.Geometry or None
+    """
+    try:
+        adm0 = _GAUL_NAME.get(country_name, country_name)
+        fc = (
+            ee.FeatureCollection("FAO/GAUL_SIMPLIFIED_500m/2015/level0")
+            .filter(ee.Filter.eq("ADM0_NAME", adm0))
+        )
+        if fc.size().getInfo() == 0:
+            return None
+        return fc.geometry()
+    except Exception as e:
+        print(f"create_country_geometry error: {str(e)}")
+        return None
+
 
 def get_precipitation_data(region, start_date, end_date, dataset="CHIRPS"):
     """

@@ -31,9 +31,34 @@ venv\Scripts\activate  # Windows
 pip install -r requirements.txt
 ```
 
-4. Configure Google Earth Engine credentials:
-   - The credentials are stored in `.streamlit/secrets.toml`
-   - Ensure the file is not committed to version control
+4. Configure Google Earth Engine credentials (see **Sensitive files & configuration** below):
+   - Copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml`
+   - Fill in the values from your service-account JSON key
+   - This real `secrets.toml` is git-ignored and must never be committed
+
+## Sensitive files & configuration
+
+Some files are **required to run the app but must never be published** — not in a private repo, and especially not when this repo is made public. They are listed in `.gitignore`, which means Git **never uploads them to GitHub at all**; they exist only on each user's local machine.
+
+**Files that stay local (never committed):**
+
+| File | What it is | How to get it |
+|---|---|---|
+| `.streamlit/secrets.toml` | Real Earth Engine service-account credentials | Copy from `secrets.toml.example` and fill in |
+| `abcdrybasin-JSON key.json` (or similar) | The raw GEE service-account key | Downloaded from Google Cloud Console by an admin |
+
+**Files that are safe and committed (so collaborators know the structure):**
+
+- `.streamlit/secrets.toml.example` — a placeholder template with no real secrets.
+
+### How a new collaborator sets up credentials
+
+1. Ask a project admin (account `abcdrybasin.wdpp@gmail.com`) for the service-account key, sent through a secure channel (not email/Git).
+2. Copy `.streamlit/secrets.toml.example` → `.streamlit/secrets.toml`.
+3. Open the JSON key and copy each field into the matching key in `secrets.toml`.
+4. Run the app — it should report a successful Earth Engine connection.
+
+> Why not just hide the file inside the repo? Git has no "visible to my team but hidden from the public" setting for a committed file: a committed file is seen by **everyone** who can access the repo (which becomes the whole world when public). The only safe approach is to keep secrets **out of Git entirely** via `.gitignore` and share them privately — which is exactly what this project does. If a key is ever committed by accident, rotate it immediately in Google Cloud Console → IAM → Service Accounts → `ee-runner` → Keys.
 
 ## Usage
 

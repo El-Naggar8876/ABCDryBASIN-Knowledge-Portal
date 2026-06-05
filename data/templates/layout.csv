@@ -1,0 +1,8 @@
+page,block,position,section_title,chart_type,source,x_field,y_field,filter_field,filter_value,note
+living_labs,1,1,Yield Increase by Intervention,bar,living_labs,activity,value,indicator_name,Yield Increase,Higher is better
+living_labs,1,2,Resource Conservation Metrics,bar,living_labs,indicator_name,value,activity,water_harvesting,Water and soil savings
+living_labs,2,1,Intervention Performance Comparison,scatter,living_labs,value,value,,,Add your own X/Y columns
+living_labs,3,1,All Living Lab Results,table,living_labs,,,,,Full uploaded dataset
+socioeconomic,1,1,Key Indicators,bar,socioeconomic,indicator_name,value,theme,Socioeconomic,
+socioeconomic,1,2,Vulnerability Indices,gauge,socioeconomic,indicator_name,value,theme,Vulnerability,
+socioeconomic,2,1,Climate Indicators,line,socioeconomic,indicator_name,value,theme,Climate,

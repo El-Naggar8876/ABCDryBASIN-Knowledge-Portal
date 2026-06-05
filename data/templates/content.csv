@@ -1,0 +1,17 @@
+page,section_key,element,order,text
+home,intro,heading,1,Welcome to the ABCDryBASIN Knowledge Portal
+home,intro,paragraph,2,Interactive decision-support for drought resilience across our pilot basins.
+home,overview,heading,3,Project Overview
+home,overview,paragraph,4,The ABCDryBASIN project builds drought resilience through smart tools, living labs, stakeholder engagement, and knowledge sharing.
+home,next_steps,heading,5,Next Steps
+home,next_steps,bullet,6,Select your pilot area in the sidebar.
+home,next_steps,bullet,7,Explore the Data Explorer for satellite and climate layers.
+home,next_steps,bullet,8,Review Living Lab results and stakeholder feedback.
+living_labs,intro,heading,1,Living Labs
+living_labs,intro,paragraph,2,On-farm demonstrations of climate-smart interventions and their measured results.
+socioeconomic,intro,heading,1,Socioeconomic Analysis
+socioeconomic,intro,paragraph,2,Survey indicators and vulnerability indices for the pilot area.
+stakeholder,intro,heading,1,Stakeholder Participation
+stakeholder,intro,paragraph,2,Local governance groups, participation metrics, and SWOT analysis.
+dissemination,intro,heading,1,Knowledge Dissemination
+dissemination,intro,paragraph,2,Reports, videos, blogs, training materials, and the capitalization plan.

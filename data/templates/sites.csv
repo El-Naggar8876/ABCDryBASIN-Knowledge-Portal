@@ -1,0 +1,16 @@
+country,site_name,lat,lon,intervention_type,status,notes
+Egypt,Nile Delta Site 1,30.05,31.22,water_harvesting,Active,Main water harvesting demo
+Egypt,Nile Delta Site 2,29.52,30.81,soil_enrichment,Active,Organic matter trials
+Egypt,Fayoum Site 1,29.31,30.84,intercropping,Active,Cereal-legume combination
+Ethiopia,Tigray Site 1,13.49,39.47,soil_enrichment,Active,Terrace rehabilitation
+Ethiopia,Amhara Site 1,11.59,37.39,water_harvesting,Active,Hillside water harvesting
+Jordan,Azraq Site 1,31.82,36.82,water_harvesting,Active,Arid zone pilot
+Jordan,Zarqa Site 1,32.07,36.09,soil_enrichment,Active,
+Lebanon,Bekaa Site 1,33.84,35.90,intercropping,Active,
+Lebanon,South Site 1,33.27,35.20,water_harvesting,Active,
+Nigeria,Kano Site 1,11.99,8.52,soil_enrichment,Active,Sahelian zone
+Nigeria,Jigawa Site 1,12.23,9.35,erosion_control,Active,
+Tunisia,Sidi Bouzid Site 1,35.04,9.48,water_harvesting,Active,Jessour system
+Tunisia,Kasserine Site 1,35.17,8.83,erosion_control,Active,
+Yemen,Sana Site 1,15.35,44.21,water_harvesting,Active,
+Yemen,Taiz Site 1,13.58,44.02,soil_enrichment,Active,
