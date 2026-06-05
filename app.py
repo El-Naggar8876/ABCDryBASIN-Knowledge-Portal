@@ -59,6 +59,10 @@ st.markdown("""
     </style>
 """, unsafe_allow_html=True)
 
+# Apply the shared professional theme (typography, tabs, sidebar, cards, …)
+from modules.ui import apply_theme
+apply_theme()
+
 # Initialize Google Earth Engine
 @st.cache_resource
 def init_gee():
@@ -143,7 +147,8 @@ def main():
         else:
             st.markdown("**🌍 ABCDryBASIN**")
 
-        gee_status_indicator()
+        # GEE status banner intentionally hidden for a cleaner UI
+        # (connection still initialised above via init_gee()).
 
         st.markdown("### 📍 Select Pilot Area")
         pilot_areas = get_pilot_area_list()

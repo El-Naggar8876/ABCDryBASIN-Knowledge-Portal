@@ -10,6 +10,55 @@ import numpy as np
 from datetime import datetime
 from typing import List, Optional
 
+
+def _render_pretty_table(df) -> None:
+    """Render a DataFrame as a professional, fully-styled HTML table.
+
+    Brand header, striped rows, larger text, rounded card, and clickable links
+    for URL cells. Cosmetic only; falls back to st.dataframe on any error.
+    """
+    import html as _html
+    import streamlit as st
+    try:
+        cols = list(df.columns)
+
+        def _cell(v):
+            s = "" if v is None else str(v)
+            sv = s.strip()
+            if sv.lower().startswith(("http://", "https://")):
+                safe = _html.escape(sv, quote=True)
+                return (f'<a href="{safe}" target="_blank" '
+                        f'style="color:#1B6CA8;text-decoration:none;font-weight:600;">'
+                        f'Open ↗</a>')
+            return _html.escape(s)
+
+        thead = "".join(
+            '<th style="background:#1B6CA8;color:#fff;text-align:left;'
+            'padding:11px 14px;font-weight:600;white-space:nowrap;">'
+            f'{_html.escape(str(c))}</th>'
+            for c in cols
+        )
+        body = ""
+        for i, (_, row) in enumerate(df.iterrows()):
+            bg = "#f5f8fc" if i % 2 else "#ffffff"
+            tds = "".join(
+                '<td style="padding:10px 14px;border-bottom:1px solid #e5e9f0;'
+                f'vertical-align:top;">{_cell(row[c])}</td>'
+                for c in cols
+            )
+            body += f'<tr style="background:{bg};">{tds}</tr>'
+
+        st.markdown(
+            '<div style="overflow-x:auto;border:1px solid #e5e9f0;border-radius:12px;'
+            'box-shadow:0 1px 3px rgba(16,41,66,0.06);margin:2px 0 8px 0;">'
+            '<table style="border-collapse:collapse;width:100%;font-size:1.04rem;'
+            'font-family:Inter,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2937;">'
+            f'<thead><tr>{thead}</tr></thead><tbody>{body}</tbody></table></div>',
+            unsafe_allow_html=True,
+        )
+    except Exception:
+        st.dataframe(df, use_container_width=True, hide_index=True)
+
 def create_time_series_plot(df, x_col='date', y_col='value', title='Time Series', 
                             y_label='Value', color='#1f77b4'):
     """
@@ -1038,11 +1087,11 @@ def _render_manifest_chart_inner(
                 pivot = df.pivot_table(index=pivot_idx, columns=chosen_series, values=_y,
                                        aggfunc="first").reset_index()
                 pivot.columns.name = None
-                st.dataframe(pivot, use_container_width=True, hide_index=True)
+                _render_pretty_table(pivot)
                 return
             except Exception:
                 pass
-        st.dataframe(df, use_container_width=True, hide_index=True)
+        _render_pretty_table(df)
         return
 
     # ── Plotly figure types (bar, line, stacked_bar, pie, scatter) ─────────

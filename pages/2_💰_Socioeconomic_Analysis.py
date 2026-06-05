@@ -17,6 +17,9 @@ from config.pilot_areas import get_pilot_area_list
 
 st.set_page_config(page_title="Socioeconomic Analysis", page_icon="💰", layout="wide")
 
+from modules.ui import apply_theme
+apply_theme()
+
 st.title("💰 Socioeconomic Analysis")
 
 # ── Sidebar ──────────────────────────────────────────────────────────────────

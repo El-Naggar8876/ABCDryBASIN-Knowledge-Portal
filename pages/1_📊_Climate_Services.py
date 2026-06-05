@@ -34,6 +34,9 @@ from modules.climate_services import (
 
 st.set_page_config(page_title="Climate Services", page_icon="🛰️", layout="wide")
 
+from modules.ui import apply_theme
+apply_theme()
+
 # Initialize GEE
 if not initialize_gee():
     st.error("Failed to initialize Google Earth Engine")

@@ -20,6 +20,9 @@ from config.pilot_areas import (
 
 st.set_page_config(page_title="Living Labs", page_icon="🌱", layout="wide")
 
+from modules.ui import apply_theme
+apply_theme()
+
 st.title("🌱 Living Labs")
 
 # ── Sidebar ──────────────────────────────────────────────────────────────────

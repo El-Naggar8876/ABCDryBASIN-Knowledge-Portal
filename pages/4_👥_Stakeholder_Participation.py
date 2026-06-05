@@ -15,6 +15,9 @@ from config.pilot_areas import get_pilot_area_list
 
 st.set_page_config(page_title="Stakeholder Participation", page_icon="👥", layout="wide")
 
+from modules.ui import apply_theme
+apply_theme()
+
 st.title("👥 Stakeholder Participation")
 
 with st.sidebar:
