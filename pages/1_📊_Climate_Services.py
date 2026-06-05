@@ -28,7 +28,8 @@ from config.datasets import (
     CLIMATE_SERVICES, AREAS_OF_INTEREST, WAPOR_LAYERS,
 )
 from modules.climate_services import (
-    cs_default_window, cs_tile_lst, cs_tile_soil_moisture, cs_tile_wapor,
+    cs_default_window, cs_tile_lst, cs_tile_soil_moisture,
+    cs_tile_wapor, wapor_legend,
 )
 
 st.set_page_config(page_title="Climate Services", page_icon="🛰️", layout="wide")
@@ -83,11 +84,37 @@ with st.sidebar:
 
     st.markdown("**WaPOR — FAO water productivity**")
     _wapor_choice = st.radio(
-        "Resolution",
+        "Spatial level",
         ["Level 1 (~250 m, in GEE)", "Level 2 (~100 m, uploaded asset)"],
         key="wapor_level",
     )
     wapor_level = "L2" if "Level 2" in _wapor_choice else "L1"
+    wapor_res = st.selectbox(
+        "Temporal aggregation",
+        ["Dekadal", "Monthly", "Annual"],
+        key="wapor_res",
+        help="WaPOR is published dekadally in GEE. Monthly/Annual are aggregated "
+             "from the dekadal data over the WaPOR date range below.",
+    )
+    # Dedicated WaPOR date range (separate from the global range above).
+    # AETI/RET v3: 2018→present;  NPP v2: 2009→2023-03.
+    _wapor_dates = st.date_input(
+        "WaPOR date range",
+        value=(datetime(2022, 1, 1), datetime(2022, 12, 31)),
+        min_value=datetime(2009, 1, 1),
+        max_value=datetime.now(),
+        key="wapor_dates",
+        help="The WaPOR layers average the dekadal data over THIS window.",
+    )
+    if isinstance(_wapor_dates, (list, tuple)) and len(_wapor_dates) == 2:
+        _wapor_start, _wapor_end = _wapor_dates
+    elif isinstance(_wapor_dates, (list, tuple)) and _wapor_dates:
+        _wapor_start = _wapor_end = _wapor_dates[0]
+    else:
+        _wapor_start = _wapor_end = _wapor_dates
+    wapor_start_str = _wapor_start.strftime("%Y-%m-%d")
+    wapor_end_str   = _wapor_end.strftime("%Y-%m-%d")
+
     show_aeti = st.checkbox("Evapotranspiration — WaPOR AETI", value=False, key="cs_aeti")
     show_npp  = st.checkbox("Net Primary Productivity — WaPOR NPP", value=False, key="cs_npp")
     show_ret  = st.checkbox("Reference ET — WaPOR RET", value=False, key="cs_ret")
@@ -97,6 +124,10 @@ area_info = get_pilot_area_info(selected_area)
 region = create_country_geometry(selected_area)
 if region is None:
     region = create_region_geometry(area_info['bounds'])  # bbox fallback
+
+# Date strings shared by every GEE layer so the maps represent the chosen window
+_start_str = start_date.strftime("%Y-%m-%d")
+_end_str   = end_date.strftime("%Y-%m-%d")
 
 # Main content
 tab1, tab2, tab3 = st.tabs(["🗺️ Interactive Map", "📈 Time Series", "📊 Statistics"])
@@ -207,8 +238,7 @@ with tab1:
         # ── Climate Services layers (selected country) ──────────────────────
         if show_lst:
             with st.spinner("Loading Land Surface Temperature…"):
-                _s, _e = cs_default_window("LST")
-                _url = cs_tile_lst(_s, _e, selected_area)
+                _url = cs_tile_lst(_start_str, _end_str, selected_area)
                 if _url:
                     folium.TileLayer(
                         tiles=_url, attr="MODIS LST | NASA LP DAAC",
@@ -220,8 +250,7 @@ with tab1:
 
         if show_soil:
             with st.spinner("Loading Soil Moisture (SMAP)…"):
-                _s, _e = cs_default_window("SOIL_MOISTURE")
-                _url = cs_tile_soil_moisture(_s, _e, selected_area)
+                _url = cs_tile_soil_moisture(_start_str, _end_str, selected_area)
                 if _url:
                     folium.TileLayer(
                         tiles=_url, attr="SMAP Soil Moisture | NASA NSIDC",
@@ -237,17 +266,25 @@ with tab1:
             ("NPP",  show_npp,  "Net Primary Productivity (WaPOR NPP)"),
             ("RET",  show_ret,  "Reference ET (WaPOR RET)"),
         ]
+        _wapor_legend_entries = []
         for _prod, _on, _label in _wapor_requests:
             if not _on:
                 continue
-            with st.spinner(f"Loading {_label} [{wapor_level}]…"):
-                _url = cs_tile_wapor(_prod, wapor_level, selected_area)
-                if _url:
+            with st.spinner(f"Loading {_label} [{wapor_level}, {wapor_res}]…"):
+                _res = cs_tile_wapor(_prod, wapor_level, selected_area,
+                                     wapor_start_str, wapor_end_str, wapor_res)
+                if _res:
                     folium.TileLayer(
-                        tiles=_url, attr=f"FAO WaPOR {wapor_level} | {_label}",
-                        name=f"{_label} ({wapor_level})",
+                        tiles=_res["url"], attr=f"FAO WaPOR {wapor_level} {wapor_res} | {_label}",
+                        name=f"{_label} ({wapor_res}, {wapor_start_str}→{wapor_end_str})",
                         overlay=True, opacity=0.8,
                     ).add_to(m)
+                    # Data-driven legend entry (real percentile range for this window)
+                    _wapor_legend_entries.append(
+                        (_label,
+                         {"min": _res["vmin"], "max": _res["vmax"], "palette": _res["palette"]},
+                         _res["unit"], 1.0, 0.0)
+                    )
                 elif wapor_level == "L2":
                     st.info(
                         f"{_label}: no Level-2 asset configured yet. Upload the WaPOR "
@@ -255,7 +292,7 @@ with tab1:
                         f"in config/datasets.py → WAPOR_LAYERS. (Level 1 works now.)"
                     )
                 else:
-                    st.warning(f"{_label}: GEE returned no data for the recent window.")
+                    st.warning(f"{_label}: GEE returned no data for {wapor_start_str}→{wapor_end_str}.")
 
         # ── Build colour-legend chips for the active continuous layers ──────
         # (title, vis_params, unit, scale_factor, offset) — shown in physical
@@ -267,7 +304,7 @@ with tab1:
                                   HYDROCLIMATIC_DATASETS["CHIRPS"]["vis_params"], "mm/day", 1.0, 0.0))
         if show_ndvi:
             _legend_specs.append(("NDVI",
-                                  DROUGHT_INDICES["NDVI"]["vis_params"], "NDVI x1e4", 1.0, 0.0))
+                                  DROUGHT_INDICES["NDVI"]["vis_params"], "index", 0.0001, 0.0))
         if show_elevation:
             _legend_specs.append(("Elevation",
                                   THEMATIC_MAPS["ELEVATION"]["vis_params"], "m", 1.0, 0.0))
@@ -275,44 +312,62 @@ with tab1:
             _legend_specs.append(("Land Surface Temp",
                                   CLIMATE_SERVICES["LST"]["vis_params"], "°C", 0.02, -273.15))
         if show_soil:
-            _smc = CLIMATE_SERVICES["SOIL_MOISTURE"]
             _legend_specs.append(("Soil Moisture",
-                                  _smc["vis_params"], _smc.get("units", ""), 1.0, 0.0))
-        for _p, _on, _lab in _wapor_requests:
-            if _on:
-                _cfg = WAPOR_LAYERS[_p]
-                _legend_specs.append((_lab, _cfg["vis_params"], _cfg["units"], 1.0, 0.0))
+                                  CLIMATE_SERVICES["SOIL_MOISTURE"]["vis_params"], "m³/m³", 1.0, 0.0))
+        # WaPOR legend entries use the data-driven percentile range computed above
+        _legend_specs.extend(_wapor_legend_entries)
+
+        import re as _re
+
+        def _fmt(v):
+            return f"{round(v, 2):g}"
+
+        def _css_color(c):
+            c = str(c).strip()
+            if c.startswith("#"):
+                return c
+            if _re.fullmatch(r"[0-9a-fA-F]{3,8}", c):   # bare hex (no '#')
+                return "#" + c
+            return c                                     # named colour (e.g. 'blue')
 
         _chips = ""
         for _title, _vp, _unit, _sc, _off in _legend_specs:
             _pal = _vp.get("palette")
             if not _pal or "min" not in _vp or "max" not in _vp:
                 continue
-            _grad = ", ".join("#" + str(c).lstrip("#") for c in _pal)
+            _grad = ", ".join(_css_color(c) for c in _pal)
             _vmin = _vp["min"] * _sc + _off
             _vmax = _vp["max"] * _sc + _off
+            _vmid = (_vmin + _vmax) / 2.0
             _chips += (
-                '<div style="display:inline-block;width:160px;margin:4px 10px 4px 0;'
-                'vertical-align:top;">'
-                f'<div style="font-size:11px;font-weight:600;margin-bottom:2px;">{_title}</div>'
-                f'<div style="height:12px;background:linear-gradient(to right,{_grad});'
-                'border:1px solid #999;border-radius:2px;"></div>'
-                '<div style="display:flex;justify-content:space-between;font-size:10px;color:#333;">'
-                f'<span>{_vmin:g}</span><span>{_unit}</span><span>{_vmax:g}</span></div></div>'
+                '<div style="flex:0 0 170px;background:#ffffff;border:1px solid #e3e3e8;'
+                'border-radius:8px;padding:9px 11px;box-shadow:0 1px 2px rgba(0,0,0,0.06);">'
+                '<div style="font-size:12px;font-weight:600;color:#1f2937;margin-bottom:6px;">'
+                f'{_title} <span style="color:#6b7280;font-weight:400;">({_unit})</span></div>'
+                '<div style="height:12px;border-radius:6px;border:1px solid #cbd5e1;'
+                f'background:linear-gradient(to right,{_grad});"></div>'
+                '<div style="display:flex;justify-content:space-between;font-size:10px;'
+                'color:#4b5563;margin-top:4px;">'
+                f'<span>{_fmt(_vmin)}</span><span>{_fmt(_vmid)}</span><span>{_fmt(_vmax)}</span>'
+                '</div></div>'
             )
-        if _chips:
-            _legend_markup = (
-                '<div style="background:#f7f7f9;border:1px solid #ddd;border-radius:6px;'
-                'padding:8px 12px;margin-top:6px;font-family:sans-serif;">'
-                '<span style="font-size:12px;font-weight:700;margin-right:10px;">Map legend</span>'
-                f'{_chips}</div>'
-            )
-
         # Add layer control
         folium.LayerControl().add_to(m)
 
         # Display map
         st_folium(m, width=None, height=600)
+
+        # Render the colour legend directly below the map (reliable in Streamlit;
+        # folium root-html legends often do not survive st_folium's iframe).
+        if _chips:
+            st.markdown(
+                '<div style="margin-top:10px;font-family:-apple-system,Segoe UI,Roboto,sans-serif;">'
+                '<div style="font-size:13px;font-weight:700;color:#111827;margin-bottom:8px;">'
+                'Map legend</div>'
+                '<div style="display:flex;flex-wrap:wrap;gap:10px;">'
+                f'{_chips}</div></div>',
+                unsafe_allow_html=True,
+            )
 
     except Exception as e:
         st.error(f"Error loading map layers: {str(e)}")

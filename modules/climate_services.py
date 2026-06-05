@@ -204,22 +204,55 @@ def cs_tile_soil_moisture(start_str: str, end_str: str, country: str = "Tunisia"
         return None
 
 
+# WaPOR is published dekadally in GEE. Monthly / Annual are derived from the
+# dekadal "mean daily rate" by a constant factor (≈ days per period), so the
+# displayed total is the representative amount for that period.
+_WAPOR_RES = {
+    "Dekadal": (1.0,    "/day"),     # native: mean daily rate
+    "Monthly": (30.44,  "/month"),   # mean-daily × ~days in a month
+    "Annual":  (365.25, "/year"),    # mean-daily × ~days in a year
+}
+
+
+def _wapor_resolve(product: str, resolution: str):
+    """Return (cfg, factor, unit, vmin, vmax, palette) for a product at the
+    requested temporal resolution. vmin/vmax/unit are scaled from the dekadal
+    (per-day) base so the legend and tile match."""
+    cfg = WAPOR_LAYERS[product]
+    factor, suffix = _WAPOR_RES.get(resolution, (1.0, "/day"))
+    base_unit = cfg.get("units", "")
+    unit = base_unit.replace("/day", suffix) if "/day" in base_unit else base_unit
+    vp = cfg["vis_params"]
+    return (cfg, factor, unit,
+            vp["min"] * factor, vp["max"] * factor, vp.get("palette", []))
+
+
+def wapor_legend(product: str, resolution: str) -> dict:
+    """Legend metadata (unit, min, max, palette) for a WaPOR product/resolution."""
+    _cfg, _f, unit, vmin, vmax, palette = _wapor_resolve(product, resolution)
+    return {"unit": unit, "min": vmin, "max": vmax, "palette": palette}
+
+
 @st.cache_data(ttl=3600, show_spinner=False)
-def cs_tile_wapor(product: str, level: str, country: str) -> Optional[str]:
+def cs_tile_wapor(product: str, level: str, country: str,
+                  start_str: str, end_str: str,
+                  resolution: str = "Dekadal") -> Optional[str]:
     """
     WaPOR v3 tile URL for a product ("AETI" / "NPP" / "RET") at Level 1 or 2,
-    clipped to the selected country.
+    averaged over [start_str, end_str] and clipped to the selected country.
 
-    - Level 1 ("L1") uses the public GEE collection (FAO/WAPOR/3/L1_*_D).
-    - Level 2 ("L2") uses the uploaded asset in WAPOR_LAYERS[product]["l2_id"];
-      returns None when that is not configured (so the page can show a note).
+    - Level 1 ("L1") uses the public GEE dekadal collection (FAO/WAPOR/.../*_D).
+    - Level 2 ("L2") uses WAPOR_LAYERS[product]["l2_id"]; returns None when that
+      is not configured (so the page can show a note).
+    - `resolution` ("Dekadal"/"Monthly"/"Annual") rescales the dekadal mean-daily
+      rate to a per-month / per-year amount (GEE has only dekadal WaPOR).
 
-    Averages the most recent ~default_days of dekadal data (falls back to the
-    single latest image), applies the band scale factor to get physical units,
-    and clips to the country boundary. Returns a folium tile URL or None.
+    Averages all images in the date window (falls back to the single latest
+    image when the window is empty, e.g. discontinued NPP), applies the band
+    scale factor × period factor, and clips to the country. Returns a tile URL.
     """
     try:
-        cfg = WAPOR_LAYERS[product]
+        cfg, factor, unit, vmin, vmax, palette = _wapor_resolve(product, resolution)
         if level == "L2":
             col_id, band = cfg.get("l2_id", ""), cfg.get("l2_band", "")
             if not col_id:
@@ -229,17 +262,30 @@ def cs_tile_wapor(product: str, level: str, country: str) -> Optional[str]:
 
         aoi = get_country_aoi(country)
         col = ee.ImageCollection(col_id).select(band)
-
-        end   = datetime.utcnow()
-        start = end - timedelta(days=cfg.get("default_days", 120))
-        recent = col.filterDate(start.strftime("%Y-%m-%d"), end.strftime("%Y-%m-%d"))
+        window = col.filterDate(start_str, end_str)
 
         img = ee.Image(ee.Algorithms.If(
-            recent.size().gt(0),
-            recent.mean(),
+            window.size().gt(0),
+            window.mean(),
             col.sort("system:time_start", False).first(),
         ))
-        img = img.multiply(cfg["scale_factor"]).clip(aoi)
-        return img.getMapId(cfg["vis_params"])["tile_fetcher"].url_format
+        img = img.multiply(cfg["scale_factor"] * factor).clip(aoi).rename("v")
+
+        # Data-driven stretch: 2nd–98th percentile of the actual window over the
+        # AOI, so the colours and legend reflect the real values for these dates.
+        try:
+            _stats = img.reduceRegion(
+                reducer=ee.Reducer.percentile([2, 98]),
+                geometry=aoi, scale=1000, maxPixels=int(1e9), bestEffort=True,
+            ).getInfo() or {}
+            _lo, _hi = _stats.get("v_p2"), _stats.get("v_p98")
+            if _lo is not None and _hi is not None and float(_hi) > float(_lo):
+                vmin, vmax = float(_lo), float(_hi)
+        except Exception:
+            pass  # keep the static fallback range
+
+        vis = {"min": vmin, "max": vmax, "palette": palette}
+        url = img.getMapId(vis)["tile_fetcher"].url_format
+        return {"url": url, "vmin": vmin, "vmax": vmax, "unit": unit, "palette": palette}
     except Exception:
         return None
