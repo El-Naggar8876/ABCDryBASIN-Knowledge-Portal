@@ -143,11 +143,12 @@ def apply_theme() -> None:
             color: #FFFFFF !important;
         }}
         /* The deploy entry file must stay app.py; relabel its menu item to "Home" */
-        [data-testid="stSidebarNav"] li:first-child a {{ font-size: 0; }}
+        [data-testid="stSidebarNav"] li:first-child a span {{ font-size: 0 !important; }}
         [data-testid="stSidebarNav"] li:first-child a::after {{
             content: "Home";
             font-size: 0.95rem;
             font-weight: 600;
+            color: inherit;
         }}
         /* select boxes & inputs in the sidebar — clean, on-white */
         [data-testid="stSidebar"] [data-baseweb="select"] > div {{
