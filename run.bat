@@ -15,4 +15,4 @@ REM --- If you use the virtual environment, uncomment the next line ---
 REM call .venv\Scripts\activate.bat
 
 echo Starting the app on http://localhost:%PORT%  (press Ctrl+C here to stop)
-streamlit run Home.py --server.port %PORT%
+streamlit run app.py --server.port %PORT%

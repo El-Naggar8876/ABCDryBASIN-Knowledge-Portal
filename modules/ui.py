@@ -142,6 +142,13 @@ def apply_theme() -> None:
         [data-testid="stSidebarNav"] a[aria-current="page"] * {{
             color: #FFFFFF !important;
         }}
+        /* The deploy entry file must stay app.py; relabel its menu item to "Home" */
+        [data-testid="stSidebarNav"] li:first-child a {{ font-size: 0; }}
+        [data-testid="stSidebarNav"] li:first-child a::after {{
+            content: "Home";
+            font-size: 0.95rem;
+            font-weight: 600;
+        }}
         /* select boxes & inputs in the sidebar — clean, on-white */
         [data-testid="stSidebar"] [data-baseweb="select"] > div {{
             border-radius: 8px;
