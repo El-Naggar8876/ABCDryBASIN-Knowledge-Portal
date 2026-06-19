@@ -56,3 +56,6 @@ htmlcov/
 # Data
 data/temp/
 *.log
+
+# Local archive of superseded files (not for the app)
+_archive/

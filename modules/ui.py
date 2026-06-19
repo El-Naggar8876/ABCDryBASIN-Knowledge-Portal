@@ -118,13 +118,43 @@ def apply_theme() -> None:
 
         /* ---- Sidebar -------------------------------------------------------- */
         [data-testid="stSidebar"] {{
-            background: #ffffff;
+            background: linear-gradient(180deg, #F2F7FC 0%, #E8F0FA 100%);
             border-right: 1px solid {_LINE};
         }}
         [data-testid="stSidebar"] h1,
         [data-testid="stSidebar"] h2,
         [data-testid="stSidebar"] h3 {{
             color: {_INK} !important;
+        }}
+        /* page-navigation links: pill style + branded active page */
+        [data-testid="stSidebarNav"] a {{
+            border-radius: 8px;
+            margin: 1px 8px;
+            padding: 5px 10px;
+            transition: background .15s ease;
+        }}
+        [data-testid="stSidebarNav"] a:hover {{
+            background: #E1ECF8;
+        }}
+        [data-testid="stSidebarNav"] a[aria-current="page"] {{
+            background: {_PRIMARY};
+        }}
+        [data-testid="stSidebarNav"] a[aria-current="page"] * {{
+            color: #FFFFFF !important;
+        }}
+        /* select boxes & inputs in the sidebar — clean, on-white */
+        [data-testid="stSidebar"] [data-baseweb="select"] > div {{
+            border-radius: 8px;
+            border-color: #C8D6E5;
+            background: #FFFFFF;
+        }}
+        [data-testid="stSidebar"] [data-baseweb="select"] > div:hover {{
+            border-color: {_PRIMARY};
+        }}
+        [data-testid="stSidebar"] [data-baseweb="input"] > div,
+        [data-testid="stSidebar"] [data-baseweb="base-input"] {{
+            border-radius: 8px;
+            background: #FFFFFF;
         }}
 
         /* ---- Buttons -------------------------------------------------------- */

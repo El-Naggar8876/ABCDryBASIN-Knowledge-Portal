@@ -1,8 +1,0 @@
-country,pilot_site,record_type,category,label,value,unit,year,viz_hint,source,notes
-Tunisia,Ichkeul,participation,LWGG meetings,Number of meetings held,6,count,2025,bar,LWGG minutes,Local Working Group on Gender
-Tunisia,Ichkeul,participation,Attendance,Total participants,142,count,2025,bar,Attendance sheets,
-Tunisia,Ichkeul,participation,Attendance,Women participants,78,count,2025,bar,Attendance sheets,
-Tunisia,Ichkeul,swot,Strength,Strong local cooperatives,,,2025,table,Workshop,
-Tunisia,Ichkeul,swot,Weakness,Limited irrigation infrastructure,,,2025,table,Workshop,
-Tunisia,Ichkeul,swot,Opportunity,EU climate funding,,,2025,table,Workshop,
-Tunisia,Ichkeul,swot,Threat,Increasing drought frequency,,,2025,table,Workshop,

@@ -32,8 +32,23 @@ DATA_DIR: Path = Path(__file__).parent.parent / "data"
 # Central cached reader
 # ---------------------------------------------------------------------------
 
-@st.cache_data(ttl=300)
 def load_sheet(country: str, sheet: str) -> pd.DataFrame:
+    """Public reader. Adds a file modification-time stamp to the cache key so
+    edits to the workbook/CSV are picked up on the next rerun (important for
+    live demos). Delegates to the cached implementation below."""
+    country_dir = DATA_DIR / country
+    stamp = 0.0
+    for _pth in (country_dir / f"{country}.xlsx", country_dir / f"{sheet}.csv"):
+        try:
+            if _pth.exists():
+                stamp = max(stamp, _pth.stat().st_mtime)
+        except OSError:
+            pass
+    return _load_sheet_cached(country, sheet, stamp)
+
+
+@st.cache_data(ttl=300)
+def _load_sheet_cached(country: str, sheet: str, _stamp: float) -> pd.DataFrame:
     """
     Return a DataFrame for one logical data sheet for *country*.
 

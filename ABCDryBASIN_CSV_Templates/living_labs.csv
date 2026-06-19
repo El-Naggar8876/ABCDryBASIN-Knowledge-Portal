@@ -1,7 +1,0 @@
-country,pilot_site,activity,indicator_name,unit,value,year,period,value_type,viz_hint,source,notes
-Tunisia,Ichkeul,water_harvesting,Water saved,m3/season,320,2025,seasonal,result,bar,Living Lab trial,vs baseline rainfed plot
-Tunisia,Ichkeul,water_harvesting,Water saved,m3/season,0,2024,seasonal,baseline,bar,Living Lab trial,baseline year
-Tunisia,Ichkeul,intercropping,Yield increase,%,22,2025,seasonal,result,bar,Living Lab trial,
-Tunisia,Ichkeul,soil_enrichment,Soil organic matter,%,3.4,2025,seasonal,result,line,Soil lab,
-Tunisia,Ichkeul,erosion_control,Soil loss reduction,%,55,2025,seasonal,result,bar,Field measurement,Custom activity example below
-Tunisia,Ichkeul,agroforestry,Tree survival rate,%,80,2025,seasonal,result,bar,Field survey,"Custom activity not in default list — fully allowed"

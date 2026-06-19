@@ -1,6 +1,0 @@
-country,pilot_site,theme,indicator_name,unit,value,year,period,value_type,viz_hint,source,notes
-Tunisia,Ichkeul,Socioeconomic,Poverty rate,%,34.5,2024,annual,observed,gauge,Household survey 2024,Share of households below national poverty line
-Tunisia,Ichkeul,Socioeconomic,Access to clean water,%,72,2024,annual,observed,gauge,Household survey 2024,
-Tunisia,Ichkeul,Socioeconomic,Gender equality index,index 0-1,0.61,2024,annual,observed,bar,WPS index,1 = full parity
-Tunisia,Ichkeul,Vulnerability,Social Vulnerability Index (SVI),index 0-1,0.58,2024,annual,observed,heatmap,Computed,Higher = more vulnerable
-Tunisia,Ichkeul,Vulnerability,Drought Risk,index 0-1,0.74,2024,annual,observed,heatmap,Computed,
